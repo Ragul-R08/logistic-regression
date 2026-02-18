@@ -1,0 +1,45 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.preprocessing import StandardScaler
+
+data = {
+    "Age": [22, 25, 47, 52, 46, 56, 48, 55, 23, 26, 30, 60],
+    "Salary": [20000, 30000, 80000, 90000, 70000, 100000, 85000, 95000, 25000, 28000, 40000, 120000],
+    "Purchased": [0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1] # 0 = No, 1 = Yes
+}
+df = pd.DataFrame(data)
+X = df[["Age", "Salary"]]
+y = df["Purchased"]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled, y, test_size=0.3, random_state=42
+)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+x_min, x_max = X_scaled[:, 0].min() - 1, X_scaled[:, 0].max() + 1
+y_min, y_max = X_scaled[:, 1].min() - 1, X_scaled[:, 1].max() + 1
+xx, yy = np.meshgrid(np.linspace(x_min, x_max, 100), np.linspace(y_min, y_max, 100))
+
+Z = model.predict(np.c_[xx.ravel(), yy.ravel()])
+Z = Z.reshape(xx.shape)
+
+plt.contourf(xx, yy, Z, alpha=0.3)
+plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=y, edgecolors="k")
+plt.xlabel("Age (scaled)")
+plt.ylabel("Salary (scaled)")
+plt.title("Logistic Regression Decision Boundary")
+plt.show()
